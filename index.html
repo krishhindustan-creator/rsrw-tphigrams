@@ -1,0 +1,606 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta http-equiv="Pragma" content="no-cache">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>IMD RS/RW T-phi gram Archive</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--fg:#14202b;--mut:#5a6b7a;--line:#d5dde5;--acc:#1f5fa8;--accfg:#fff;--chip:#e8eef4}
+@media (prefers-color-scheme:dark){:root{--bg:#0f151b;--card:#18212a;--fg:#e4ebf1;--mut:#93a4b3;--line:#2b3946;--acc:#7fb1ea;--accfg:#0f151b;--chip:#1f2b36}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px "Segoe UI",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{font-size:18px;margin:0 12px 0 0}select,input,button{font:inherit;color:var(--fg);background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--acc);color:var(--accfg);border-color:var(--acc)}button:disabled{opacity:.35;cursor:default}
+.seg{display:flex;gap:4px}.mut{color:var(--mut);font-size:12px}main{padding:16px;max-width:1500px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;cursor:pointer;text-align:left;color:inherit}
+.c img{width:100%;height:250px;object-fit:cover;object-position:top;border-radius:4px;background:#fff;display:block}
+.c b{display:block;margin-top:6px}.c span{font-size:12px;color:var(--mut)}
+#viewer{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;z-index:10;overflow:auto;padding:12px}
+#viewer.on{display:block}#viewer .bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;position:sticky;top:0}
+#viewer img{display:block;margin:0 auto;max-width:min(1000px,100%);background:#fff;border-radius:4px}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}.tabs button{font-weight:600}
+.nwpbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 14px}
+.nwpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.nwpgrid .c img{height:220px;object-fit:contain;object-position:center}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.files a{color:var(--acc);text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--card)}
+.note{margin:0 0 12px;padding:8px 10px;border-left:3px solid var(--acc);background:var(--card);border-radius:4px;font-size:13px}
+.cmpwrap{overflow-x:auto;margin:0 0 16px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.cmp{border-collapse:collapse;font-size:12.5px;min-width:100%}.cmp th,.cmp td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle}
+.cmp th{background:var(--acc);color:var(--accfg);white-space:nowrap}.cmp td:first-child{text-align:left;font-weight:700;white-space:nowrap;background:var(--chip)}
+.cmp td.sel{background:rgba(255,200,0,.18);font-weight:700}.cmpt{font-weight:700;margin:0 0 6px}
+#nv{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;z-index:20;overflow:auto;padding:12px}
+#nv.on{display:block}#nv .bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;position:sticky;top:0}
+#nv img{display:block;margin:0 auto;max-width:min(1400px,100%);background:#fff;border-radius:4px}
+#nv .cap{color:#fff;text-align:center;margin:0 0 8px;font-size:13px}
+.xlink{font-weight:700;font-size:16px;color:var(--acc);text-decoration:none;border:2px solid var(--acc);border-radius:6px;padding:5px 12px}.xlink:hover{background:var(--acc);color:var(--accfg)}
+
+.dlbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 6px}
+.dlleg{display:flex;gap:14px;align-items:center;font-size:12.5px}.dlleg span{display:inline-flex;align-items:center}
+.dlleg i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:5px}
+.dlh{font-size:15px;font-weight:700;margin:20px 0 8px}
+.dlgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.dlc{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.dlc b{display:block;font-size:12.5px;line-height:1.25;min-height:2.5em}
+.dlc .now{font-size:12px;color:var(--mut);margin:2px 0 4px}
+.dlc svg{width:100%;height:auto;display:block}
+.dlc .ax{stroke:var(--mut);stroke-width:1}.dlc .gr{stroke:var(--line);stroke-width:.6;stroke-dasharray:3 3}
+.dlc text{fill:var(--mut);font-size:9.5px}
+.dl00{stroke:var(--acc);fill:var(--acc)}.dl12{stroke:#d9822b;fill:#d9822b}
+main#delhi{scroll-margin-top:100vh}
+.dlpick{display:inline-flex;gap:4px;align-items:center}.dlpick select{max-width:70vw}
+.dlc path{fill:none;stroke-width:1.8}.dlc circle.fl{stroke:#c0392b;stroke-width:1.8;fill:var(--card)}
+
+main#wind{scroll-margin-top:100vh}
+main#wind [hidden]{display:none!important}
+.wdbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 8px}
+.wdlev{display:flex;flex-wrap:wrap;gap:4px}.wdlev button{min-width:52px}
+.wddl{color:var(--acc);text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--card)}
+#wdbox{background:var(--bg)}
+#wdbox:fullscreen{overflow:auto;padding:10px}
+.wdtools{position:sticky;top:64px;z-index:4;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;background:var(--card);
+  border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:0 0 8px}
+#wdbox:fullscreen .wdtools{top:0}
+.wdtools .grp{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.wdtools button{padding:4px 8px;font-size:13px;line-height:1.2}
+.wdtools .sep{width:1px;height:24px;background:var(--line)}
+.wdsw{width:22px;height:22px;border-radius:50%;padding:0!important;border:2px solid var(--line)}
+.wdsw[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px}
+.wdarch{margin:14px auto 0;max-width:1300px;font-size:14px;color:var(--mut)}.wdarch a{color:var(--acc);margin-right:12px;white-space:nowrap}
+.wdhelp{font-size:12px;color:var(--mut);margin:0 0 8px;min-height:1.2em}
+#wdview{position:relative;overflow:hidden;max-width:1300px;margin:0 auto;border-radius:6px;touch-action:pan-y}
+#wdview.zoomed{touch-action:none;cursor:grab}#wdview.panning{cursor:grabbing}
+#wdbox:fullscreen #wdview{max-width:none}
+#wdwrap{position:relative;max-width:1300px;margin:0 auto;line-height:0;transform-origin:0 0}
+.wdzoom{position:absolute;top:8px;right:8px;z-index:3;display:flex;flex-direction:column;gap:2px}
+.wdzoom button{width:34px;height:34px;padding:0;font-size:18px;line-height:1;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.wdll{position:absolute;left:8px;bottom:8px;z-index:3;font:12px/1.4 ui-monospace,Consolas,monospace;background:rgba(255,255,255,.85);color:#223;
+  padding:2px 8px;border-radius:4px;border:1px solid var(--line);pointer-events:none}.wdll:empty{display:none}
+#wdbox:fullscreen #wdwrap{max-width:none}
+#wdimg{display:block;width:100%;background:#fff;border:1px solid var(--line);border-radius:6px;user-select:none;-webkit-user-drag:none}
+#wdsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wdlayer{position:absolute;left:0;top:0;width:100%;pointer-events:none;border:1px solid transparent}
+svg.wdlayer{height:100%;overflow:visible}
+.wdsfc{display:inline-flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:4px 10px;background:var(--card)}
+.wdsfc label{display:inline-flex;gap:5px;align-items:center;cursor:pointer;font-weight:600}
+#wdsvg.draw{cursor:crosshair;touch-action:none}
+#wdsvg.erase{cursor:not-allowed;touch-action:none}
+#wdsvg .hit{stroke:transparent;fill:none;pointer-events:none}
+#wdsvg.erase .hit{pointer-events:stroke}
+#wdsvg.erase g:hover{opacity:.45}
+#wdsvg text{pointer-events:none}#wdsvg.erase text{pointer-events:auto}
+</style></head><body>
+<header><h1 id="ttl">IMD RS/RW T-phi grams</h1>
+<nav class="tabs"><button id="t_tphi">T-phi grams</button><button id="t_delhi">Station Indices (7 days)</button><button id="t_wind">Upper-air Winds</button><button id="t_metar">METAR</button><button id="t_ens">ECMWF ENS</button><button id="t_mme">IMD MME</button><button id="t_adeck">A-Deck</button></nav>
+<a class="xlink" href="https://krishhindustan-creator.github.io/cyclone-nwp/#mme">Cyclone NWP ➡</a>
+<span id="tphictl" style="display:contents">
+<label>View <select id="mode"><option value="day">All stations, one ascent</option><option value="stn">One station, all dates</option></select></label>
+<span id="dayctl"><select id="date"></select> <span class="seg" style="display:inline-flex"><button id="h00">00 UTC</button><button id="h12">12 UTC</button></span></span>
+<span id="stnctl" hidden><select id="stn"></select></span>
+<input id="q" placeholder="Filter station…" size="14"><span class="mut" id="info"></span><span class="mut">updated 06 Dec 2026 17:58 IST</span></span><a class="xlink" href="https://hits.sh/krishhindustan-creator.github.io/rsrw-tphigrams.svg" target="_blank" rel="noopener" style="margin-left:auto"><img alt="Page views" src="https://hits.sh/krishhindustan-creator.github.io/rsrw-tphigrams.svg?style=flat-square&label=Page%20views&color=0b5cad&labelColor=14202b"></a></header>
+<main id="tphi"><div class="grid" id="grid"></div></main>
+<main id="delhi" hidden><div class="dlbar"><b>Thermodynamic indices, last 7 days</b>
+<span class="dlpick"><button id="dlprev" title="Previous station" aria-label="Previous station">◀</button><select id="dlstn" aria-label="Station"></select><button id="dlnext" title="Next station" aria-label="Next station">▶</button></span>
+<span class="dlleg"><span><i style="background:var(--acc)"></i>00 UTC</span><span><i style="background:#d9822b"></i>12 UTC</span><span><i style="width:8px;height:8px;border:2px solid #c0392b;border-radius:50%"></i>data-check flag</span></span></div>
+<div class="mut" id="dlinfo" style="margin-bottom:6px"></div><div id="dlbody"></div></main>
+<main id="wind" hidden><div id="wdbox"><div class="wdbar"><b>Charts for analysis</b>
+<select id="wdday" aria-label="Date"></select>
+<span class="seg" style="display:inline-flex" id="wdhrs"></span>
+<span class="wdlev" id="wdlev"></span>
+<span class="wdsfc" id="wdsfcopt" hidden><select id="wdprm" aria-label="Parameter" title="Show one parameter for analysis (isobars, isotherms ...)"></select><label><input type="checkbox" id="wdsyn"> SYNOP <span class="mut" id="wdsynn"></span></label><label><input type="checkbox" id="wdmet"> METAR <span class="mut" id="wdmetn"></span></label></span>
+<a class="wddl" id="wdopen" target="_blank" rel="noopener">Open map</a></div>
+<div class="mut" id="wdinfo" style="margin-bottom:8px"></div>
+<div class="wdtools" id="wdtools">
+ <span class="grp" id="wdtoolbtns">
+  <button data-t="none" title="No drawing: scroll and look">✋ View</button>
+  <button data-t="stream" title="Streamline: drag along the flow, arrows are added">➶ Streamline</button>
+  <button data-t="trough" title="Trough line (dashed)">┅ Trough</button>
+  <button data-t="ridge" title="Ridge line (zig-zag)">⋀⋁ Ridge</button>
+  <button data-t="jet" title="Jet axis (thick, arrow); you can type the core speed">⇒ Jet axis</button>
+  <button data-t="shear" title="Shear line / wind discontinuity (dash-dot)">−·− Shear line</button>
+  <button data-t="iso" title="Isoline (isotach / contour); you type its value">〰 Isoline</button>
+  <button data-t="pen" title="Free pen">✏ Pen</button>
+  <button data-t="text" title="Text: click where it should go">T Text</button>
+  <button data-t="C" title="Cyclonic circulation (red C)">C</button>
+  <button data-t="A" title="Anticyclone (blue A)">A</button>
+  <button data-t="L" title="Low (red L)">L</button>
+  <button data-t="H" title="High (blue H)">H</button>
+  <button data-t="erase" title="Eraser: click a drawn line or symbol to remove it">⌫ Eraser</button>
+ </span><span class="sep"></span>
+ <span class="grp" id="wdcols"></span><span class="sep"></span>
+ <span class="grp"><select id="wdw" aria-label="Line thickness" title="Line thickness"><option value="2">Thin</option><option value="3.5" selected>Medium</option><option value="6">Thick</option></select></span>
+ <span class="sep"></span>
+ <span class="grp">
+  <button id="wdundo" title="Undo (Ctrl+Z)">↶ Undo</button><button id="wdredo" title="Redo (Ctrl+Y)">↷ Redo</button>
+  <button id="wdclear" title="Remove the whole drawing of this map">🗑 Clear</button>
+  <button id="wdhide" title="Show / hide your drawing">👁 Hide</button>
+  <button id="wdcopy" title="Copy the drawing of the level shown before (or the same level of the previous ascent) onto this map">⧉ Copy from…</button>
+ </span><span class="sep"></span>
+ <span class="grp">
+  <button id="wdsave" title="Download this map with your drawing as PNG">⬇ Save PNG</button>
+  <button id="wdexp" title="Save the drawings of all maps as a file (to keep or move to another computer)">⇩ Export</button>
+  <button id="wdimp" title="Load drawings from an exported file">⇧ Import</button><input type="file" id="wdfile" accept=".json" hidden>
+  <button id="wdfull" title="Full screen">⛶ Full screen</button>
+ </span>
+</div>
+<div class="wdhelp" id="wdhelp"></div>
+<div id="wdview"><div class="wdzoom"><button id="wdzin" title="Zoom in (or mouse wheel / pinch)">＋</button><button id="wdzout" title="Zoom out">−</button><button id="wdzfit" title="Whole map">⤢</button></div><div class="wdll" id="wdll"></div>
+<div id="wdwrap"><img id="wdimg" alt="Chart" draggable="false"><img id="wdl_sfc" class="wdlayer" alt="" draggable="false" hidden><img id="wdl_met" class="wdlayer" alt="" draggable="false" hidden><svg id="wdpar" class="wdlayer" xmlns="http://www.w3.org/2000/svg" hidden></svg><svg id="wdsvg" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
+<div class="empty" id="wdempty" hidden>No wind charts yet. They appear after the next scheduled T-phi update.</div>
+<div class="wdarch" id="wdarch"></div></div></main>
+<main id="nwp" hidden><div class="nwpbar"><b id="nwptitle"></b><select id="nwprun"></select><span class="mut" id="nwpinfo"></span></div>
+<div id="nwpnote"></div><div id="nwpcmp"></div><div class="nwpgrid" id="nwpgrid"></div><div class="files" id="nwpfiles"></div></main>
+<div id="nv"><div class="bar"><button id="nvprev">◀ Prev</button><button id="nvclose">Close</button><button id="nvnext">Next ▶</button></div><div class="cap" id="nvcap"></div><img id="nvimg" alt=""></div>
+<div id="viewer"><div class="bar"><button id="prev">◀ Prev</button><button id="close">Close</button><button id="next">Next ▶</button></div><img id="big" alt=""></div>
+<script src="archive.js?v=63a21c267d"></script>
+<script>
+(function(){
+  const g=id=>document.getElementById(id), MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const NS='http://www.w3.org/2000/svg';
+  let I=null, day=null, hr='00', lev=null, busy=false, prevKey=null, mode='wind'; const HRS=['00','03','06','09','12','15','18','21'];
+  let SF={syn:true,met:true}; try{SF=Object.assign(SF,JSON.parse(localStorage.getItem('rsrwsfc')||'{}'))}catch(e){}
+  const PRMS=[['full','Full station plot'],['wind','Wind'],['p','MSL pressure'],['dp24','24-h pressure change'],['t','Temperature'],
+    ['tx','Maximum temperature'],['tn','Minimum temperature'],['td','Dew point'],['rh','Relative humidity'],['rr24','24-h rainfall'],
+    ['vis','Visibility'],['N','Total cloud']];
+  const prmName=k=>(PRMS.find(x=>x[0]===k)||[k,k])[1];
+  let PRM='full'; try{PRM=localStorage.getItem('rsrwprm')||'full'}catch(e){} if(!PRMS.some(x=>x[0]===PRM)) PRM='full';
+  const fmt=d=>(+d.slice(6))+' '+MON[+d.slice(4,6)-1]+' '+d.slice(0,4);
+  const slot=()=>day+'_'+hr, S=()=>(I&&I.slots)||{};
+  function levels(){const s=S()[slot()]; return s?s.lv.map(String):[]}
+  const LVNAME=l=>l==='sfc'?'Surface':l;
+
+  // ------------------------------------------------------------ drawing state
+  const COLS=['#111111','#d32f2f','#1565c0','#8b4513','#2e7d32','#7b1fa2','#ef6c00'];
+  const DEF={stream:'#111111',trough:'#8b4513',ridge:'#1565c0',jet:'#7b1fa2',shear:'#ef6c00',iso:'#2e7d32',pen:'#111111',text:'#111111',
+             C:'#d32f2f',A:'#1565c0',L:'#d32f2f',H:'#1565c0'};
+  const HELP={none:'View mode: drawing is off. Choose a tool to draw on the map.',
+    stream:'Streamline: press and drag along the flow. Arrows point in the direction you drag.',
+    trough:'Trough: drag along the trough axis.', ridge:'Ridge: drag along the ridge axis.',
+    jet:'Jet axis: drag along the jet core in the flow direction; then type the core speed (or leave empty).',
+    shear:'Shear line / wind discontinuity: drag along it.',
+    iso:'Isoline: drag the line, then type its value (e.g. 40 kt or 588).',
+    pen:'Pen: free drawing.', text:'Text: click on the map, then type.',
+    C:'Click to place a cyclonic circulation (C).',A:'Click to place an anticyclone (A).',L:'Click to place a Low (L).',H:'Click to place a High (H).',
+    erase:'Eraser: click any line, symbol or text you drew to remove it.'};
+  let tool='none', col='#111111', objs=[], undo=[], redo=[], hidden=false, cur=null;
+  const W=()=>g('wdimg').naturalWidth||1800, H=()=>g('wdimg').naturalHeight||1740;
+  const key=()=>'wdann:'+slot()+':'+lev+(lev==='sfc'&&PRM!=='full'?'~'+PRM:'');
+  const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}};
+  function store(){try{objs.length?localStorage.setItem(key(),JSON.stringify(objs)):localStorage.removeItem(key())}catch(e){}}
+  function change(fn){undo.push(JSON.stringify(objs)); if(undo.length>100) undo.shift(); redo=[]; fn(); store(); render()}
+
+  // ------------------------------------------------------------ geometry helpers
+  function simplify(p,d){const o=[p[0]]; for(const q of p){const l=o[o.length-1]; if(Math.hypot(q[0]-l[0],q[1]-l[1])>=d) o.push(q)}
+    const e=p[p.length-1], l=o[o.length-1]; if(o.length>1&&(e[0]!==l[0]||e[1]!==l[1])) o.push(e); return o}
+  function smooth(p){                      // Catmull-Rom through the points -> cubic Bezier path
+    if(p.length<2) return ''; let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);
+    if(p.length===2) return d+'L'+p[1][0].toFixed(1)+' '+p[1][1].toFixed(1);
+    for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i], b=p[i], c=p[i+1], e=p[i+2]||c;
+      d+='C'+(b[0]+(c[0]-a[0])/6).toFixed(1)+' '+(b[1]+(c[1]-a[1])/6).toFixed(1)+' '+(c[0]-(e[0]-b[0])/6).toFixed(1)+' '+(c[1]-(e[1]-b[1])/6).toFixed(1)+' '+c[0].toFixed(1)+' '+c[1].toFixed(1)}
+    return d}
+  function resample(p,step){              // points every `step` px along the line, with direction
+    const o=[]; let acc=0;
+    for(let i=1;i<p.length;i++){const a=p[i-1], b=p[i], L=Math.hypot(b[0]-a[0],b[1]-a[1]); if(!L) continue;
+      while(acc<=L){const t=acc/L; o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(b[0]-a[0])/L,(b[1]-a[1])/L]); acc+=step} acc-=L}
+    return o}
+  const length=p=>p.reduce((s,q,i)=>i?s+Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0,0);
+  function arrow(x,y,ux,uy,s,c){const px=-uy, py=ux;
+    return '<polygon fill="'+c+'" points="'+(x+ux*s).toFixed(1)+','+(y+uy*s).toFixed(1)+' '+(x-ux*s*.6+px*s*.6).toFixed(1)+','+(y-uy*s*.6+py*s*.6).toFixed(1)+' '+(x-ux*s*.6-px*s*.6).toFixed(1)+','+(y-uy*s*.6-py*s*.6).toFixed(1)+'"/>'}
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  function label(x,y,t,c,size){return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-size="'+size+'" font-family="Segoe UI,Arial,sans-serif" font-weight="700" fill="'+c+'" stroke="#fff" stroke-width="'+(size/5).toFixed(1)+'" paint-order="stroke" text-anchor="middle" dominant-baseline="central">'+esc(t)+'</text>'}
+
+  // ------------------------------------------------------------ one object -> SVG
+  function svgOf(o,i){
+    const c=o.c, w=o.w||3.5, p=o.p||[]; let s='', hit='';
+    const ln=(d,extra,ww)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(ww||w)+'" stroke-linecap="round" stroke-linejoin="round" '+(extra||'')+'/>';
+    if(['stream','trough','jet','shear','iso','pen'].includes(o.t)&&p.length>1){
+      const d=smooth(p); hit='<path class="hit" d="'+d+'" stroke-width="16"/>';
+      if(o.t==='stream'){ s+=ln(d); const L=length(p), r=resample(p,Math.max(160,L/3));
+        r.slice(1).forEach(q=>s+=arrow(q[0],q[1],q[2],q[3],7+w*2,c));
+        const e=p[p.length-1], f=p[Math.max(0,p.length-3)], u=Math.hypot(e[0]-f[0],e[1]-f[1])||1; s+=arrow(e[0],e[1],(e[0]-f[0])/u,(e[1]-f[1])/u,7+w*2,c)}
+      if(o.t==='trough') s+=ln(d,'stroke-dasharray="'+(w*5)+' '+(w*3)+'"');
+      if(o.t==='shear')  s+=ln(d,'stroke-dasharray="'+(w*5)+' '+(w*2.5)+' '+(w*.8)+' '+(w*2.5)+'"');
+      if(o.t==='pen')    s+=ln(d);
+      if(o.t==='iso'){ s+=ln(d); if(o.txt){const m=resample(p,Math.max(1,length(p)/2))[1]||p[0]; s+=label(m[0],m[1],o.txt,c,16+w*2)}}
+      if(o.t==='jet'){ s+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-opacity=".25" stroke-width="'+(w*4)+'" stroke-linecap="round"/>'+ln(d,'',(w*1.6).toFixed(1));
+        const e=p[p.length-1], f=p[Math.max(0,p.length-3)], u=Math.hypot(e[0]-f[0],e[1]-f[1])||1; s+=arrow(e[0],e[1],(e[0]-f[0])/u,(e[1]-f[1])/u,10+w*3,c);
+        if(o.txt){const m=resample(p,Math.max(1,length(p)/2))[1]||p[0]; s+=label(m[0],m[1]-18-w*2,o.txt,c,16+w*2)}}
+    }
+    if(o.t==='ridge'&&p.length>1){
+      const r=resample(p,8+w*2); let z='';
+      r.forEach((q,k)=>{const a=(k%2?1:-1)*(5+w*1.5); z+=(k?'L':'M')+(q[0]-q[3]*a).toFixed(1)+' '+(q[1]+q[2]*a).toFixed(1)});
+      s+=ln(z); hit='<path class="hit" d="'+smooth(p)+'" stroke-width="18"/>'}
+    if(o.t==='text') s+=label(p[0][0],p[0][1],o.txt||'',c,16+w*3);
+    if('CALH'.includes(o.t)&&o.t.length===1){const x=p[0][0], y=p[0][1], R=17+w*3;
+      if(o.t==='C') s+='<circle cx="'+x+'" cy="'+y+'" r="'+R+'" fill="#fff" fill-opacity=".7" stroke="'+c+'" stroke-width="'+(w*.8)+'"/>';
+      s+=label(x,y,o.t,c,R*1.5); hit='<circle class="hit" cx="'+x+'" cy="'+y+'" r="'+R+'" stroke-width="'+R+'"/>'}
+    return '<g data-i="'+i+'">'+s+hit+'</g>'}
+  function render(){
+    const sv=g('wdsvg'); sv.setAttribute('viewBox','0 0 '+W()+' '+H());
+    sv.innerHTML=hidden?'':objs.map(svgOf).join('')+(cur?svgOf(cur,-1):'');
+    g('wdundo').disabled=!undo.length; g('wdredo').disabled=!redo.length; g('wdhide').textContent=hidden?'👁 Show':'👁 Hide';
+    g('wdclear').disabled=!objs.length}
+
+  // ------------------------------------------------------------ pointer input
+  function pt(e){const r=g('wdsvg').getBoundingClientRect(); return [(e.clientX-r.left)/r.width*W(),(e.clientY-r.top)/r.height*H()]}
+  const sv=g('wdsvg');
+  sv.addEventListener('pointerdown',e=>{
+    if(tool==='none') return;
+    if(hidden){hidden=false; render()}
+    if(tool==='erase'){const gg=e.target.closest('g[data-i]'); if(gg){const i=+gg.dataset.i; change(()=>objs.splice(i,1))} return}
+    e.preventDefault(); const w=+g('wdw').value, q=pt(e);
+    if(tool==='text'){const t=prompt('Text to put on the map:',''); if(t) change(()=>objs.push({t:'text',c:col,w:w,p:[q],txt:t})); return}
+    if('CALH'.includes(tool)){change(()=>objs.push({t:tool,c:col,w:w,p:[q]})); return}
+    cur={t:tool,c:col,w:w,p:[q]}; sv.setPointerCapture(e.pointerId)});
+  sv.addEventListener('pointermove',e=>{if(!cur) return; e.preventDefault();
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e]; evs.forEach(v=>cur.p.push(pt(v))); render()});
+  function finish(){if(!cur) return; const o=cur; cur=null;
+    o.p=simplify(o.p,o.t==='pen'?3:9).map(q=>[+q[0].toFixed(1),+q[1].toFixed(1)]);
+    if(o.p.length<2||length(o.p)<12){render(); return}
+    if(o.t==='iso'){const v=prompt('Value of this isoline (e.g. 40 kt, 588), or leave empty:',''); if(v) o.txt=v}
+    if(o.t==='jet'){const v=prompt('Jet core speed (e.g. 120 kt), or leave empty:',''); if(v) o.txt=v}
+    change(()=>objs.push(o))}
+  sv.addEventListener('pointerup',finish); sv.addEventListener('pointercancel',finish);
+
+  // ------------------------------------------------------------ toolbar
+  function setTool(t){tool=t; if(DEF[t]) setCol(DEF[t]);
+    [...g('wdtoolbtns').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+    sv.setAttribute('class',t==='none'?'':t==='erase'?'erase':'draw'); g('wdhelp').textContent=HELP[t]+'  ·  Drawings are kept in this browser for each map.'}
+  function setCol(c){col=c; [...g('wdcols').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c))}
+  g('wdcols').innerHTML=COLS.map(c=>'<button class="wdsw" data-c="'+c+'" style="background:'+c+'" title="Colour"></button>').join('');
+  g('wdcols').onclick=e=>{const b=e.target.closest('button'); if(b) setCol(b.dataset.c)};
+  g('wdtoolbtns').onclick=e=>{const b=e.target.closest('button'); if(b) setTool(b.dataset.t)};
+  g('wdundo').onclick=()=>{if(!undo.length) return; redo.push(JSON.stringify(objs)); objs=JSON.parse(undo.pop()); store(); render()};
+  g('wdredo').onclick=()=>{if(!redo.length) return; undo.push(JSON.stringify(objs)); objs=JSON.parse(redo.pop()); store(); render()};
+  g('wdclear').onclick=()=>{if(objs.length&&confirm('Remove the whole drawing from this map?')) change(()=>objs=[])};
+  g('wdhide').onclick=()=>{hidden=!hidden; render()};
+  g('wdcopy').onclick=()=>{
+    const ks=Object.keys(S()).sort(), i=ks.indexOf(slot());
+    let pk=null; for(let j=i-1;j>=0;j--){if(S()[ks[j]].lv.map(String).includes(lev)){pk=ks[j]; break}}
+    const prevAsc=pk?'wdann:'+pk+':'+lev+(lev==='sfc'&&PRM!=='full'?'~'+PRM:''):null, nm=k=>{const q=k.split(':'); return (q[2].startsWith('sfc')?'surface'+(q[2].includes('~')?' '+prmName(q[2].split('~')[1]):''):q[2]+' hPa')+', '+q[1].replace('_',' ')+' UTC'};
+    const opts=[]; if(prevKey&&prevKey!==key()&&load(prevKey).length) opts.push(['1',prevKey,'the map you looked at before ('+nm(prevKey)+')']);
+    if(prevAsc&&load(prevAsc).length) opts.push([String(opts.length+1),prevAsc,'the same level of the previous chart ('+nm(prevAsc)+')']);
+    if(!opts.length){alert('Nothing to copy: the map you looked at before and the previous ascent at this level have no drawing.'); return}
+    const a=opts.length===1?(confirm('Copy the drawing of '+opts[0][2]+' onto this map?')?'1':null)
+      :prompt('Copy from:\n'+opts.map(o=>o[0]+' = '+o[2]).join('\n')+'\nType the number:','1');
+    const o=opts.find(x=>x[0]===String(a||'').trim()); if(o) change(()=>objs=objs.concat(load(o[1])))};
+  g('wdsave').onclick=()=>{
+    const img=g('wdimg'), cv=document.createElement('canvas'); cv.width=W(); cv.height=H(); const x=cv.getContext('2d');
+    x.drawImage(img,0,0);
+    if(lev==='sfc'){['wdl_sfc','wdl_met'].forEach(id=>{const el=g(id); if(!el.hidden&&el.complete&&el.naturalWidth) x.drawImage(el,0,0,W(),H())});
+      x.fillStyle='#445566'; x.font=Math.round(W()/107)+'px "Segoe UI",Arial,sans-serif'; x.fillText(caption(),Math.round(W()*0.035),Math.round(H()*0.062))}
+    const pv=(lev==='sfc'&&!g('wdpar').hasAttribute('hidden'))?g('wdpar').innerHTML:'';
+    const src='<svg xmlns="'+NS+'" width="'+W()+'" height="'+H()+'" viewBox="0 0 '+W()+' '+H()+'">'+pv+objs.map(svgOf).join('').replace(/<path class="hit"[^>]*\/>|<circle class="hit"[^>]*\/>/g,'')+'</svg>';
+    const im=new Image(); im.onload=()=>{x.drawImage(im,0,0); cv.toBlob(b=>{const a=document.createElement('a'); a.href=URL.createObjectURL(b);
+      a.download=(lev==='sfc'?'surface_'+(PRM!=='full'?PRM+'_':'')+(SF.syn&&!SF.met?'synop_':!SF.syn&&SF.met?'metar_':''):'upper_air_'+lev+'hPa_')+slot()+'UTC'+(objs.length?'_analysed':'')+'.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')};
+    im.onerror=()=>alert('Sorry, the drawing could not be added to the PNG.');
+    im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)};
+  g('wdexp').onclick=()=>{const all={}; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i); if(k&&k.startsWith('wdann:')) all[k]=load(k)}
+    if(!Object.keys(all).length){alert('No drawings saved yet.'); return}
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(all)],{type:'application/json'}));
+    a.download='upper_air_drawings.json'; document.body.appendChild(a); a.click(); a.remove()};
+  g('wdimp').onclick=()=>g('wdfile').click();
+  g('wdfile').onchange=()=>{const f=g('wdfile').files[0]; if(!f) return; f.text().then(t=>{let n=0;
+    try{const d=JSON.parse(t); Object.keys(d).forEach(k=>{if(k.startsWith('wdann:')&&Array.isArray(d[k])){localStorage.setItem(k,JSON.stringify(d[k])); n++}})}catch(e){alert('Not a drawings file.'); return}
+    alert(n+' map drawing(s) loaded.'); objs=load(key()); undo=[]; redo=[]; render(); g('wdfile').value=''})};
+  g('wdfull').onclick=()=>{const b=g('wdbox'); if(document.fullscreenElement) document.exitFullscreen(); else if(b.requestFullscreen) b.requestFullscreen()};
+  document.addEventListener('fullscreenchange',()=>g('wdfull').textContent=document.fullscreenElement?'⛶ Exit full screen':'⛶ Full screen');
+
+  // ------------------------------------------------------------ map selection
+  function arch(){const A=(I&&I.archive)||{}, ks=Object.keys(A).sort().reverse();
+    g('wdarch').innerHTML=ks.length?'<b>Older months</b> (zip download, every map of the month): '+ks.map(k=>'<a href="'+A[k]+'">⬇ '+MON[+k.slice(5)-1]+' '+k.slice(0,4)+'</a>').join(''):
+      'The page keeps the last '+((I&&I.keep)||45)+' days of maps. Each older month is kept as one zip download, listed here.'}
+  function draw(){
+    arch();
+    const keys=Object.keys(S()).sort().reverse(), days=[...new Set(keys.map(k=>k.slice(0,8)))];
+    if(!keys.length){g('wdempty').hidden=false; g('wdwrap').hidden=true; g('wdtools').hidden=true; g('wdinfo').textContent=''; return}
+    g('wdempty').hidden=true; g('wdwrap').hidden=false; g('wdtools').hidden=false;
+    if(!day||!days.includes(day)){const k=(lev&&keys.find(k=>S()[k].lv.map(String).includes(String(lev))))||keys[0]; day=k.slice(0,8); hr=k.slice(9,11)}
+    if(mode==='metar'&&!(S()[slot()]||{}).met){const k=keys.find(k=>S()[k].met); if(k){day=k.slice(0,8); hr=k.slice(9,11)}}
+    if(!S()[slot()]){const hs=HRS.filter(h=>S()[day+'_'+h]&&S()[day+'_'+h].lv.map(String).includes(lev)); hr=(hs.length?hs:HRS.filter(h=>S()[day+'_'+h])).slice(-1)[0]}
+    g('wdday').innerHTML=days.map(d=>'<option value="'+d+'">'+fmt(d)+'</option>').join(''); g('wdday').value=day;
+    g('wdhrs').innerHTML=HRS.map(h=>'<button data-h="'+h+'" '+(S()[day+'_'+h]?'':'disabled ')+'aria-pressed="'+(h===hr)+'" title="'+
+      (S()[day+'_'+h]?S()[day+'_'+h].lv.map(x=>LVNAME(String(x))).join(', '):'no chart')+'">'+h+'</button>').join('')+'<span class="mut" style="align-self:center;margin-left:4px">UTC</span>';
+    const L=levels(); if(!L.includes(lev)) lev=L.includes('850')?'850':L[0];
+    g('wdlev').innerHTML=L.map(l=>'<button data-l="'+l+'" aria-pressed="'+(l===lev)+'">'+LVNAME(l)+'</button>').join('');
+    const sfc=lev==='sfc', s0=S()[slot()]||{}, v='?v='+(I.v||'');
+    const f=sfc?'winds/sfc_base.png'+v:'winds/'+slot()+'Z/'+lev+'.png'+v;
+    g('wdlev').hidden=mode==='metar'; g('wdsfcopt').hidden=!sfc;
+    g('wdsyn').checked=SF.syn; g('wdmet').checked=SF.met; g('wdsyn').disabled=!s0.syn; g('wdmet').disabled=!s0.met;
+    g('wdsynn').textContent=s0.syn?'('+(s0.sy||'?')+')':'(none)'; g('wdmetn').textContent=s0.met?'('+(s0.me||'?')+')':'(none)';
+    const full=PRM==='full';
+    [['wdl_sfc','sfc',s0.syn&&SF.syn],['wdl_met','metar',s0.met&&SF.met]].forEach(([id,k,on])=>{const el=g(id);
+      el.hidden=!(sfc&&on&&full); if(sfc&&on&&full){const u='winds/'+slot()+'Z/'+k+'.png'+v; if(el.getAttribute('src')!==u) el.src=u}});
+    g('wdprm').value=PRM; g('wdpar').toggleAttribute('hidden',!(sfc&&!full)); if(sfc&&!full) paramView();
+    if(g('wdimg').dataset.k!==key()){ if(g('wdimg').dataset.k) prevKey=g('wdimg').dataset.k;
+      g('wdimg').dataset.k=key(); objs=load(key()); undo=[]; redo=[]; cur=null}
+    if(g('wdimg').getAttribute('src')!==f){g('wdimg').src=f} g('wdopen').href=f; g('wdopen').hidden=sfc;
+    const s=s0; g('wdinfo').textContent=(sfc?caption():
+      lev+' hPa · '+hr+' UTC '+fmt(day)+' · '+(s.n||'?')+' stations'+(s.pb?' ('+s.pb+' pilot balloon)':''))+(mode==='metar'?'':' · ◀ ▶ keys change level');
+    render();
+    try{localStorage.setItem('rsrwwind',JSON.stringify({l:lev}))}catch(e){}
+    setTimeout(()=>{if(!g('wind').hidden) try{history.replaceState(null,'',mode==='metar'?'#metar':'#wind-'+lev)}catch(e){}},0);
+  }
+  g('wdimg').addEventListener('load',render);
+  // ------------------------------------------------------------ GIS-like viewer: zoom, pan, lat/lon
+  const Z={s:1,x:0,y:0}, view=g('wdview'), wrap=g('wdwrap');
+  function clampZ(){const w=wrap.offsetWidth, h=wrap.offsetHeight;
+    Z.s=Math.min(8,Math.max(1,Z.s)); if(Z.s===1){Z.x=0; Z.y=0}
+    Z.x=Math.min(0,Math.max(w*(1-Z.s),Z.x)); Z.y=Math.min(0,Math.max(h*(1-Z.s),Z.y));
+    wrap.style.transform=Z.s===1?'':'translate('+Z.x+'px,'+Z.y+'px) scale('+Z.s+')'; view.classList.toggle('zoomed',Z.s>1)}
+  function zoomAt(f,cx,cy){const r=view.getBoundingClientRect(), ox=wrap.offsetLeft, oy=wrap.offsetTop;
+    if(cx==null){cx=r.left+r.width/2; cy=r.top+r.height/2}
+    const lx=(cx-r.left-ox-Z.x)/Z.s, ly=(cy-r.top-oy-Z.y)/Z.s; Z.s*=f; Z.s=Math.min(8,Math.max(1,Z.s));
+    Z.x=cx-r.left-ox-lx*Z.s; Z.y=cy-r.top-oy-ly*Z.s; clampZ()}
+  g('wdzin').onclick=()=>zoomAt(1.6); g('wdzout').onclick=()=>zoomAt(1/1.6); g('wdzfit').onclick=()=>{Z.s=1; clampZ()};
+  view.addEventListener('wheel',e=>{if(g('wdwrap').hidden) return; e.preventDefault(); zoomAt(e.deltaY<0?1.25:0.8,e.clientX,e.clientY)},{passive:false});
+  const P=new Map(); let pan=null, pinch=null;
+  view.addEventListener('pointerdown',e=>{if(tool!=='none'||e.target.closest('.wdzoom')) return;
+    P.set(e.pointerId,[e.clientX,e.clientY]);
+    if(P.size===2){const [a,b]=[...P.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:Z.s}; pan=null}
+    else if(Z.s>1){pan={x:e.clientX-Z.x,y:e.clientY-Z.y}; view.classList.add('panning'); view.setPointerCapture(e.pointerId)}});
+  view.addEventListener('pointermove',e=>{
+    if(P.has(e.pointerId)) P.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pinch&&P.size===2){const [a,b]=[...P.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]); zoomAt(pinch.s*d/pinch.d/Z.s,(a[0]+b[0])/2,(a[1]+b[1])/2)}
+    else if(pan){Z.x=e.clientX-pan.x; Z.y=e.clientY-pan.y; clampZ()}
+    latlon(e)});
+  const endP=e=>{P.delete(e.pointerId); if(P.size<2) pinch=null; if(!P.size){pan=null; view.classList.remove('panning')}};
+  view.addEventListener('pointerup',endP); view.addEventListener('pointercancel',endP);
+  view.addEventListener('pointerleave',()=>{g('wdll').textContent=''});
+  function latlon(e){const G=I&&I.geo, b=G&&G[lev==='sfc'?'sfc':'up'], r=g('wdimg').getBoundingClientRect();
+    if(!b||!r.width){g('wdll').textContent=''; return}
+    const fx=(e.clientX-r.left)/r.width, fy=1-(e.clientY-r.top)/r.height, E=G.ext;
+    if(fx<b[0]||fx>b[2]||fy<b[1]||fy>b[3]){g('wdll').textContent=''; return}
+    const lo=E[0]+(fx-b[0])/(b[2]-b[0])*(E[1]-E[0]), la=E[2]+(fy-b[1])/(b[3]-b[1])*(E[3]-E[2]);
+    g('wdll').textContent=la.toFixed(2)+'°N  '+lo.toFixed(2)+'°E'+(Z.s>1?'  ·  zoom ×'+Z.s.toFixed(1):'')}
+  new ResizeObserver(()=>clampZ()).observe(view);
+  // ------------------------------------------------------------ one surface parameter, drawn here from the observations
+  g('wdprm').innerHTML=PRMS.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');
+  g('wdprm').onchange=()=>{PRM=g('wdprm').value; try{localStorage.setItem('rsrwprm',PRM)}catch(e){} draw()};
+  const OBS={};
+  function obs(k){const u='winds/'+slot()+'Z/'+k+'.json?v='+(I.v||'');
+    if(!OBS[u]) OBS[u]=fetch(u).then(r=>r.ok?r.json():{stations:{}}).then(j=>j.stations||{}).catch(()=>({}));
+    return OBS[u]}
+  const rh=(t,td)=>Math.round(100*Math.exp(17.625*td/(243.04+td))/Math.exp(17.625*t/(243.04+t)));
+  function val(r,k){
+    if(k==='rh') return (r.t!=null&&r.td!=null)?rh(r.t,r.td):null;
+    const v=r[k]; return v==null?null:v}
+  function fmtv(k,v){
+    if(k==='p') return v.toFixed(1);
+    if(k==='dp24') return (v>0?'+':'')+v.toFixed(1);
+    if(k==='tx'||k==='tn') return v.toFixed(1);
+    if(k==='t'||k==='td') return v.toFixed(0);
+    if(k==='rh') return v+'%';
+    if(k==='rr24') return v===0?'0':v<1?v.toFixed(1):v.toFixed(0);
+    if(k==='vis') return v<1?(v*1000).toFixed(0)+'m':v<10?v.toFixed(1):v.toFixed(0);
+    return String(v)}
+  const PCOL={p:'#1f4e9a',dp24:'#7b1fa2',t:'#c0392b',tx:'#b71c1c',tn:'#0d47a1',td:'#1a7a3a',rh:'#00695c',rr24:'#1565c0',vis:'#5d4037',N:'#333'};
+  function barb(x,y,wd,ws,c){
+    if(ws<2.5) return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="7" fill="none" stroke="'+c+'" stroke-width="2"/>';
+    const L=44, a=wd*Math.PI/180, sx=Math.sin(a), sy=-Math.cos(a), px=-sy, py=sx; let o='', d=L, n=Math.round(ws/5)*5;
+    const P=(t)=>[x+sx*t,y+sy*t], f=v=>v.toFixed(1);
+    let e=P(L); o+='<line x1="'+f(x)+'" y1="'+f(y)+'" x2="'+f(e[0])+'" y2="'+f(e[1])+'" stroke="'+c+'" stroke-width="2.4"/>';
+    while(n>=50){const a1=P(d), a2=P(d-11); o+='<polygon fill="'+c+'" points="'+f(a1[0])+','+f(a1[1])+' '+f(a1[0]+px*19)+','+f(a1[1]+py*19)+' '+f(a2[0])+','+f(a2[1])+'"/>'; d-=14; n-=50}
+    while(n>=10){const a1=P(d); o+='<line x1="'+f(a1[0])+'" y1="'+f(a1[1])+'" x2="'+f(a1[0]+px*19+sx*6)+'" y2="'+f(a1[1]+py*19+sy*6)+'" stroke="'+c+'" stroke-width="2.4"/>'; d-=7; n-=10}
+    if(n>=5){if(d===L) d-=7; const a1=P(d); o+='<line x1="'+f(a1[0])+'" y1="'+f(a1[1])+'" x2="'+f(a1[0]+px*10+sx*3)+'" y2="'+f(a1[1]+py*10+sy*3)+'" stroke="'+c+'" stroke-width="2.4"/>'}
+    return o}
+  let PV=0;
+  function paramView(){
+    const my=++PV, Gb=I&&I.geo&&I.geo.sfc, E=I&&I.geo&&I.geo.ext, sv=g('wdpar'), W0=g('wdimg').naturalWidth||2560, H0=g('wdimg').naturalHeight||2464, s0=S()[slot()]||{};
+    sv.setAttribute('viewBox','0 0 '+W0+' '+H0);
+    if(!Gb){sv.innerHTML=''; return}
+    const xy=r=>[(Gb[0]+(r.lon-E[0])/(E[1]-E[0])*(Gb[2]-Gb[0]))*W0,(1-(Gb[1]+(r.lat-E[2])/(E[3]-E[2])*(Gb[3]-Gb[1])))*H0];
+    const want=[]; if(s0.syn&&SF.syn) want.push(['sfc','#111']); if(s0.met&&SF.met) want.push(['metar','#c0560f']);
+    Promise.all(want.map(([k])=>obs(k))).then(sets=>{ if(my!==PV) return; let o='', n=0;
+      sets.forEach((st,i)=>{const met=want[i][0]==='metar', dot=want[i][1];
+        Object.values(st).forEach(r=>{ if(r.lat==null) return; const [x,y]=xy(r);
+          if(x<Gb[0]*W0||x>Gb[2]*W0||y<(1-Gb[3])*H0||y>(1-Gb[1])*H0) return;
+          if(PRM==='wind'){ if(r.ws==null) return; o+=barb(x,y,r.wd||0,r.ws,met?'#c0560f':'#111'); n++; return}
+          const v=val(r,PRM); if(v==null) return; n++;
+          o+=(met?'<rect x="'+(x-3.5).toFixed(1)+'" y="'+(y-3.5).toFixed(1)+'" width="7" height="7" fill="'+dot+'"/>':'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" fill="'+dot+'"/>')+
+             '<text x="'+(x+5).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" font-size="20" font-family="Segoe UI,Arial,sans-serif" font-weight="600" fill="'+(met?'#c0560f':(PCOL[PRM]||'#111'))+
+             '" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">'+fmtv(PRM,v)+'</text>'})});
+      sv.innerHTML=o; g('wdinfo').textContent=caption()+' · '+n+' values'+(mode==='metar'?'':' · ◀ ▶ keys change level')});
+  }
+  function caption(){const s=S()[slot()]||{}, parts=[];
+    if(s.syn&&SF.syn) parts.push('SYNOP '+(s.sy||'?')+' stations'); if(s.met&&SF.met) parts.push('METAR '+(s.me||'?')+' stations');
+    return 'Surface'+(PRM!=='full'?' · '+prmName(PRM):'')+' · '+hr+' UTC '+fmt(day)+' · '+(parts.join(' + ')||'no station layer selected')}
+  g('wdsyn').onchange=()=>{SF.syn=g('wdsyn').checked; try{localStorage.setItem('rsrwsfc',JSON.stringify(SF))}catch(e){} draw()};
+  g('wdmet').onchange=()=>{SF.met=g('wdmet').checked; try{localStorage.setItem('rsrwsfc',JSON.stringify(SF))}catch(e){} draw()};
+  g('wdday').onchange=()=>{day=g('wdday').value; draw()};
+  g('wdhrs').onclick=e=>{const b=e.target.closest('button'); if(b&&!b.disabled){hr=b.dataset.h; draw()}};
+  g('wdlev').onclick=e=>{const b=e.target.closest('button'); if(b){lev=b.dataset.l; draw()}};
+  document.addEventListener('keydown',e=>{
+    if(g('wind').hidden||!I||/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||'')) return;
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault(); g('wdundo').onclick(); return}
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault(); g('wdredo').onclick(); return}
+    if(e.key==='Escape'&&cur){cur=null; render(); return}
+    const L=levels(), i=L.indexOf(lev); if(i<0) return;
+    if(e.key==='ArrowRight'&&i<L.length-1){lev=L[i+1]; draw()} if(e.key==='ArrowLeft'&&i>0){lev=L[i-1]; draw()}});
+  setTool('none');
+  window.WIND_SHOW=function(t){
+    mode=t==='metar'?'metar':'wind';
+    if(mode==='metar'){lev='sfc'; SF={syn:false,met:true}}
+    else{SF={syn:true,met:true}; try{SF=Object.assign(SF,JSON.parse(localStorage.getItem('rsrwsfc')||'{}'))}catch(e){}}
+    const m=location.hash.match(/^#wind-(\d+|sfc)/); if(m&&mode==='wind') lev=m[1];
+    else if(lev==null){try{const v=JSON.parse(localStorage.getItem('rsrwwind')||'{}').l; lev=v==null?null:String(v)}catch(e){}}
+    if(I) return draw(); if(busy) return; busy=true;
+    fetch('winds/index.json?t='+Date.now()).then(r=>{if(!r.ok) throw 0; return r.json()})
+      .then(j=>{I=j; I.v=Date.now().toString(36); busy=false; draw()})
+      .catch(()=>{I={slots:{}}; busy=false; draw()});
+  };
+})();
+</script>
+
+<script>
+(function(){
+  const g=id=>document.getElementById(id), MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DAY=864e5;
+  let D=null, stn=null;
+  const tm=k=>Date.UTC(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6,8),+k.slice(9,11));
+  const fv=v=>v==null?'n/a':(Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=10?v.toFixed(1):v.toFixed(2));
+  const dm=t=>{const d=new Date(t);return d.getUTCDate()+' '+MON[d.getUTCMonth()]};
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const tc=s=>String(s).toLowerCase().replace(/(^|[\s(\/-])([a-z])/g,(a,b,c)=>b+c.toUpperCase());
+  function chart(m,use,recs,W,E){
+    const w=300,h=150,ml=44,mr=8,mt=8,mb=22,px=x=>ml+(x-W)/(E-W)*(w-ml-mr);
+    const S={'00':[],'12':[]}; let lo=Infinity,hi=-Infinity;
+    use.forEach(k=>{const v=recs[k].v[m.k],hh=k.slice(9,11); if(v==null||!S[hh]) return;
+      S[hh].push({t:tm(k),v:v,f:!!recs[k].flag}); lo=Math.min(lo,v); hi=Math.max(hi,v)});
+    if(!isFinite(lo)) return '<div class="now">no value in this period</div>';
+    let a=lo,z=hi; const rng=(z-a)||Math.abs(z)*0.2||1;
+    if(a>=0&&a<0.4*z) a=0; else a-=rng*0.1;
+    if(z<=0&&z>0.4*a) z=0; else z+=rng*0.1;
+    const py=v=>mt+(z-v)/(z-a)*(h-mt-mb);
+    let s='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(m.t)+'">';
+    [a,(a+z)/2,z].forEach(v=>{s+='<line class="gr" x1="'+ml+'" x2="'+(w-mr)+'" y1="'+py(v).toFixed(1)+'" y2="'+py(v).toFixed(1)+'"/><text x="'+(ml-4)+'" y="'+(py(v)+3).toFixed(1)+'" text-anchor="end">'+fv(v)+'</text>'});
+    for(let d=W;d<E;d+=DAY){const x=px(d).toFixed(1); s+='<line class="gr" x1="'+x+'" x2="'+x+'" y1="'+mt+'" y2="'+(h-mb)+'"/><text x="'+x+'" y="'+(h-7)+'" text-anchor="middle">'+dm(d)+'</text>'}
+    s+='<line class="ax" x1="'+ml+'" x2="'+ml+'" y1="'+mt+'" y2="'+(h-mb)+'"/><line class="ax" x1="'+ml+'" x2="'+(w-mr)+'" y1="'+(h-mb)+'" y2="'+(h-mb)+'"/>';
+    ['00','12'].forEach(hh=>{
+      const P=S[hh]; let d='',prev=null;
+      P.forEach(p=>{d+=(prev&&p.t-prev.t<=30*36e5?'L':'M')+px(p.t).toFixed(1)+' '+py(p.v).toFixed(1)+' '; prev=p});
+      if(d) s+='<path class="dl'+hh+'" d="'+d+'"/>';
+      P.forEach(p=>{s+='<circle class="dl'+hh+(p.f?' fl':'')+'" cx="'+px(p.t).toFixed(1)+'" cy="'+py(p.v).toFixed(1)+'" r="3"><title>'+dm(p.t)+' '+hh+' UTC: '+fv(p.v)+(p.f?' (data-check flag)':'')+'</title></circle>'});
+    });
+    return s+'</svg>';
+  }
+  function recsOf(s){                       // {key:{v:{SBCAPE:..}, flag}} for one station
+    const R=(D.records||{})[s]||{}, K=D.keys||[], o={};
+    Object.keys(R).forEach(k=>{const v={}; K.forEach((x,i)=>v[x]=R[k].v[i]); o[k]={v:v,flag:R[k].f}}); return o}
+  function list(){
+    const N=D.names||{}; return Object.keys(D.records||{}).sort((a,b)=>String(N[a]||a).localeCompare(String(N[b]||b)))}
+  function pick(){
+    const L=list(), sel=g('dlstn'), N=D.names||{};
+    if(!stn||!L.includes(stn)){let s=null; try{s=localStorage.getItem('rsrwstn')}catch(e){}
+      stn=L.includes(window.DL_STN)?window.DL_STN:L.includes(s)?s:L.includes('42182')?'42182':L[0]}
+    sel.innerHTML=L.map(s=>'<option value="'+s+'">'+esc(tc(N[s]||('Station '+s)))+' ('+s+')</option>').join(''); sel.value=stn; return L}
+  function draw(){
+    const body=g('dlbody'), meta=(D&&D.meta)||[];
+    const L=D?pick():[];
+    if(!L.length||!meta.length){body.innerHTML='<div class="empty">No station indices saved yet. The history fills in with each scheduled update.</div>'; g('dlinfo').textContent=''; return}
+    const recs=recsOf(stn), keys=Object.keys(recs).sort(), N=D.names||{};
+    let last=''; L.forEach(s=>Object.keys(D.records[s]).forEach(k=>{if(k>last) last=k}));   // newest ascent of any station
+    const L0=tm(last), d0=L0-L0%DAY, W=d0-6*DAY, E=d0+DAY, use=keys.filter(k=>{const t=tm(k);return t>=W&&t<E});
+    const nm=tc(N[stn]||('Station '+stn))+' ('+stn+')';
+    try{localStorage.setItem('rsrwstn',stn)}catch(e){}
+    setTimeout(()=>{if(!g('delhi').hidden) try{history.replaceState(null,'','#delhi-'+stn)}catch(e){}},0);
+    if(!use.length){g('dlinfo').textContent=nm+': no ascent in '+dm(W)+' to '+dm(d0); body.innerHTML='<div class="empty">'+esc(nm)+' has not reported in the last 7 days.</div>'; return}
+    g('dlinfo').textContent=nm+' · '+use.length+' ascents, '+dm(W)+' to '+dm(d0)+' · latest '+use[use.length-1].slice(9,11)+' UTC '+dm(tm(use[use.length-1]))+' · red ring = data-check flag on that ascent (see its T-phi chart)';
+    const groups=[]; meta.forEach(m=>{let G=groups.find(x=>x.n===m.g); if(!G){G={n:m.g,items:[]};groups.push(G)} G.items.push(m)});
+    body.innerHTML=groups.map(G=>'<div class="dlh">'+esc(G.n)+'</div><div class="dlgrid">'+G.items.map(m=>{
+      const k=[...use].reverse().find(q=>recs[q].v[m.k]!=null);
+      const now=k?'Latest '+fv(recs[k].v[m.k])+' ('+dm(tm(k))+' '+k.slice(9,11)+' UTC)':'no value';
+      return '<div class="dlc"><b>'+esc(m.t)+'</b><div class="now">'+now+'</div>'+chart(m,use,recs,W,E)+'</div>'}).join('')+'</div>').join('');
+  }
+  g('dlstn').onchange=()=>{stn=g('dlstn').value; draw()};
+  const step=n=>{if(!D) return; const L=list(); if(!L.length) return; stn=L[(L.indexOf(stn)+n+L.length)%L.length]; draw()};
+  g('dlprev').onclick=()=>step(-1); g('dlnext').onclick=()=>step(1);
+  window.DELHI_SHOW=function(){
+    if(window.DL_STN){stn=window.DL_STN; window.DL_STN=null}
+    if(D) return draw();
+    fetch('station_indices.json?t='+Date.now()).then(r=>{if(!r.ok) throw 0; return r.json()})
+      .then(j=>{D=j;draw()}).catch(()=>{D={records:{},meta:[],names:{}};draw();D=null});
+  };
+})();
+</script>
+
+<script>
+const A=window.ARCHIVE||{}, keys=Object.keys(A).sort().reverse(), dates=[...new Set(keys.map(k=>k.slice(0,8)))];
+const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], fmt=d=>`${+d.slice(6)} ${M[+d.slice(4,6)-1]} ${d.slice(0,4)}`;
+const $=id=>document.getElementById(id); let hour='00', list=[], cur=0;
+const stations={}; keys.forEach(k=>A[k].forEach(([ix,nm])=>stations[ix]=nm));
+$('date').innerHTML=dates.map(d=>`<option value="${d}">${fmt(d)}</option>`).join('');
+$('stn').innerHTML=Object.keys(stations).sort((a,b)=>stations[a].localeCompare(stations[b])).map(i=>`<option value="${i}">${stations[i]} (${i})</option>`).join('');
+function render(){
+  const day=$('mode').value==='day', q=$('q').value.trim().toLowerCase();
+  $('dayctl').hidden=!day; $('stnctl').hidden=day;
+  if(day){const d=$('date').value; ['00','12'].forEach(h=>{const b=$('h'+h);b.disabled=!A[d+'_'+h];b.setAttribute('aria-pressed',h===hour)});
+    if(!A[d+'_'+hour]) hour=A[d+'_00']?'00':'12';
+    ['00','12'].forEach(h=>$('h'+h).setAttribute('aria-pressed',h===hour));
+    list=(A[d+'_'+hour]||[]).map(([ix,nm,f])=>({ix,nm,f,sub:`${hour} UTC · ${fmt(d)}`}));}
+  else{const s=$('stn').value; list=keys.filter(k=>A[k].some(r=>r[0]===s)).map(k=>{const r=A[k].find(r=>r[0]===s);return{ix:s,nm:r[1],f:r[2],sub:`${k.slice(9)} UTC · ${fmt(k.slice(0,8))}`}});}
+  if(q) list=list.filter(o=>(o.nm+' '+o.ix).toLowerCase().includes(q));
+  $('info').textContent=`${list.length} chart${list.length===1?'':'s'} · ${keys.length} ascents archived`;
+  $('grid').innerHTML=list.length?list.map((o,i)=>`<button class="c" data-i="${i}"><img loading="lazy" src="${o.f}" alt="${o.nm}"><b>${o.nm}</b><span>${o.ix} · ${o.sub}</span></button>`).join(''):'<div class="empty">No charts yet.</div>';
+  try{localStorage.setItem('rsrw',JSON.stringify({m:$('mode').value,d:$('date').value,h:hour,s:$('stn').value}))}catch(e){}
+}
+function show(i){cur=(i+list.length)%list.length;$('big').src=list[cur].f;$('viewer').classList.add('on')}
+$('grid').onclick=e=>{const c=e.target.closest('.c');if(c)show(+c.dataset.i)};
+$('prev').onclick=()=>show(cur-1);$('next').onclick=()=>show(cur+1);$('close').onclick=()=>$('viewer').classList.remove('on');
+document.onkeydown=e=>{if(!$('viewer').classList.contains('on'))return;if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1);if(e.key==='Escape')$('close').onclick()};
+['mode','date','stn'].forEach(id=>$(id).onchange=render);$('q').oninput=render;
+$('h00').onclick=()=>{hour='00';render()};$('h12').onclick=()=>{hour='12';render()};
+try{const s=JSON.parse(localStorage.getItem('rsrw')||'{}');if(s.m)$('mode').value=s.m;if(s.s&&stations[s.s])$('stn').value=s.s}catch(e){}
+if(keys.length){$('date').value=keys[0].slice(0,8);hour=keys[0].slice(9)}
+render();
+</script>
+<script>
+(function(){
+  const BASE=window.NWP_BASE||'https://krishhindustan-creator.github.io/cyclone-nwp/', g=id=>document.getElementById(id);
+  const NAMES={ens:'ECMWF Ensemble',mme:'IMD MME',adeck:'A-Deck (JTWC model tracks)'};
+  let MAN=null, kind=null, items=[], cur=0;
+  function load(){ if(MAN) return Promise.resolve(MAN);
+    return fetch(BASE+'manifest.json?t='+Date.now()).then(r=>r.json()).then(m=>MAN=m)
+      .catch(()=>{MAN={ens:[],mme:[],adeck:[]};return MAN}); }
+  function draw(){
+    const runs=(MAN&&MAN[kind])||[]; g('nwptitle').textContent=NAMES[kind];
+    if(!runs.length){g('nwprun').innerHTML='';g('nwpgrid').innerHTML='<div class="empty">'+(kind==='adeck'?'No a-deck yet — it appears once JTWC has numbered the system.':'No runs yet — the first one appears after the next scheduled update.')+'</div>';
+      g('nwpfiles').innerHTML='';g('nwpnote').innerHTML='';g('nwpinfo').textContent='';return}
+    const sel=g('nwprun'), keep=sel.value&&runs.some(r=>r.ic===sel.value)?sel.value:runs[0].ic;
+    sel.innerHTML=runs.map(r=>`<option value="${r.ic}">${r.label}</option>`).join(''); sel.value=keep;
+    const run=runs.find(r=>r.ic===keep); items=run.items.map(o=>({...o,f:BASE+o.f}));
+    g('nwpinfo').textContent=`${runs.length} run${runs.length===1?'':'s'} kept (${MAN.keep_days||3} days)`+(MAN.updated?` · updated ${MAN.updated}`:'');
+    g('nwpnote').innerHTML=run.note?`<div class="note">${run.note}</div>`:'';
+    g('nwpcmp').innerHTML=kind==='ens'?cmp(runs,keep):'';
+    g('nwpgrid').innerHTML=items.map((o,i)=>`<button class="c" data-n="${i}"><img loading="lazy" src="${o.f}" alt="${o.t}"><b>${o.t}</b></button>`).join('');
+    g('nwpfiles').innerHTML=(run.files||[]).map(o=>`<a href="${BASE+o.f}" download>⬇ ${o.t}</a>`).join('');
+  }
+  function stats(note){const o={};(note||'').split('<br>').forEach(l=>{const i=l.indexOf(': ');if(i>0)o[l.slice(0,i).trim()]=l.slice(i+2).trim()});return o}
+  function cmp(runs,sel){ if(runs.length<2) return '';
+    const cols=runs.slice(0,6).reverse(), S=cols.map(r=>stats(r.note)), keys=[];   // last 6 runs only
+    S.forEach(o=>Object.keys(o).forEach(k=>{if(!keys.includes(k))keys.push(k)}));
+    if(!keys.length) return '';
+    let h='<div class="cmpt">Comparison of the last '+cols.length+' runs (oldest → newest)</div><div class="cmpwrap"><table class="cmp"><tr><th></th>'+
+      cols.map(r=>'<th>'+r.label.replace(/ 20\d\d$/,'')+'</th>').join('')+'</tr>';
+    keys.forEach(k=>{h+='<tr><td>'+k+'</td>'+S.map((o,i)=>'<td'+(cols[i].ic===sel?' class="sel"':'')+'>'+(o[k]||'–')+'</td>').join('')+'</tr>'});
+    h+='</table></div>'; if(MAN.ens_compare) h+='<div class="files" style="margin:-6px 0 16px"><a href="'+BASE+MAN.ens_compare+'?t='+Date.now()+'" download>⬇ Comparison table (PNG, for WhatsApp)</a></div>';
+    return h }
+  function show(i){cur=(i+items.length)%items.length;g('nvimg').src=items[cur].f;g('nvcap').textContent=items[cur].t;g('nv').classList.add('on')}
+  g('nwpgrid').onclick=e=>{const c=e.target.closest('.c');if(c)show(+c.dataset.n)};
+  g('nvprev').onclick=()=>show(cur-1);g('nvnext').onclick=()=>show(cur+1);g('nvclose').onclick=()=>g('nv').classList.remove('on');
+  document.addEventListener('keydown',e=>{if(!g('nv').classList.contains('on'))return;
+    if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1);if(e.key==='Escape')g('nvclose').onclick()});
+  g('nwprun').onchange=draw;
+  window.NWP_SHOW=function(k){kind=k;load().then(draw)};
+})();
+(function(){
+  const g=id=>document.getElementById(id), T={tphi:'IMD RS/RW T-phi grams',delhi:'Station Indices: Past 7 Days',wind:'Surface and Upper-air Charts',metar:'METAR: surface observations',ens:'ECMWF Ensemble',mme:'IMD MME',adeck:'A-Deck (JTWC model tracks)'};
+  function tab(t){ t=String(t||''); const sp=t.split('-'); if(sp[0]==='delhi'&&sp[1]) window.DL_STN=sp[1]; t=sp[0]; if(!T[t]) t='tphi';
+    ['tphi','delhi','wind','metar','ens','mme','adeck'].forEach(k=>g('t_'+k).setAttribute('aria-pressed',k===t));
+    g('tphi').hidden=t!=='tphi'; g('tphictl').style.display=t==='tphi'?'contents':'none'; g('nwp').hidden=!(t==='ens'||t==='mme'||t==='adeck'); g('delhi').hidden=t!=='delhi'; g('wind').hidden=!(t==='wind'||t==='metar');
+    g('ttl').textContent=T[t]; document.title=t==='tphi'?'IMD RS/RW T-phi gram Archive':T[t];
+    if(t==='delhi') window.DELHI_SHOW(); else if(t==='wind'||t==='metar') window.WIND_SHOW(t); else if(t!=='tphi') window.NWP_SHOW(t);
+    if(location.hash.slice(1)!==t) history.replaceState(null,'','#'+t);
+    try{localStorage.setItem('rsrwtab',t)}catch(e){} }
+  ['tphi','delhi','wind','metar','ens','mme','adeck'].forEach(k=>g('t_'+k).onclick=()=>tab(k));
+  window.addEventListener('hashchange',()=>tab(location.hash.slice(1)));
+  let t0=location.hash.slice(1); if(!t0){try{t0=localStorage.getItem('rsrwtab')||'tphi'}catch(e){t0='tphi'}}
+  tab(t0);
+})();
+</script></body></html>
